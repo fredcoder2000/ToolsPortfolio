@@ -120,7 +120,7 @@ function drawShapes() {
 
   const px = (mouse.x / W - 0.5), py = (mouse.y / H - 0.5);
   const base = Math.min(W, H) * 1.15;
-  const cx = W / 2, cy = H / 2 + H * 0.04;
+  const cx = W * 0.74, cy = H * 0.52; // deslocado para a direita
   const ax = Math.sin(t * 0.35) * 0.18 + py * 0.35, ay = t * 0.55 + px * 0.6, az = 0;
   const L = [0.85, 0.5, 0.35]; // luz
   const ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
