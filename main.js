@@ -104,9 +104,9 @@ function cube(s, n) {
   return pts;
 }
 const SHAPES = [
-  { pts: icosphere(1, 1400), pos: [-0.55, -0.1, 0], spin: [0.32, 0.5, 0.1], scale: 1 },
-  { pts: torus(1, 0.42, 1600), pos: [0.6, 0.25, 0.3], spin: [0.26, 0.18, 0.44], scale: 0.9 },
-  { pts: cube(0.75, 1000), pos: [0.1, -0.65, -0.4], spin: [0.2, 0.4, 0.28], scale: 0.8 },
+  { pts: icosphere(1, 1400), pos: [-0.55, -0.1, 0], spin: [0.45, 0.7, 0.15], scale: 1 },
+  { pts: torus(1, 0.42, 1600), pos: [0.6, 0.25, 0.3], spin: [0.38, 0.25, 0.6], scale: 0.9 },
+  { pts: cube(0.75, 1000), pos: [0.1, -0.65, -0.4], spin: [0.3, 0.55, 0.4], scale: 0.8 },
 ];
 
 function rot(p, ax, ay, az) {
@@ -157,41 +157,35 @@ function drawShapes() {
   }
 }
 
-/* ---- partículas que seguem o mouse ---- */
-const PARTS = Array.from({ length: 90 }, (_, i) => ({
+/* ---- partículas: caracteres do fundo que seguem o mouse ---- */
+const PARTS = Array.from({ length: 110 }, (_, i) => ({
   x: W / 2, y: H / 2, vx: 0, vy: 0,
-  k: 0.012 + Math.random() * 0.03,        // "mola"
-  d: 0.88 + Math.random() * 0.06,         // amortecimento
-  r: 0.6 + Math.random() * 1.6,
-  o: (i / 90) * Math.PI * 2, s: 20 + Math.random() * 80,
+  k: 0.01 + Math.random() * 0.03, d: 0.86 + Math.random() * 0.08,
+  o: (i / 110) * Math.PI * 2, s: 30 + Math.random() * 140,
+  ch: CODE[(i * 7) % CODE.length], tick: Math.random() * 10,
 }));
 
 function drawParticles() {
   for (const p of PARTS) {
-    const ang = p.o + t * 0.6;
+    const ang = p.o + t * 0.5;
     const tx = mouse.x + Math.cos(ang) * p.s, ty = mouse.y + Math.sin(ang * 1.3) * p.s * 0.6;
     p.vx = (p.vx + (tx - p.x) * p.k) * p.d; p.vy = (p.vy + (ty - p.y) * p.k) * p.d;
     p.x += p.vx; p.y += p.vy;
-  }
-  ctx.strokeStyle = 'rgba(57,255,136,.08)'; ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let i = 0; i < PARTS.length; i += 3) {
-    const a = PARTS[i], b = PARTS[(i + 7) % PARTS.length];
-    const dx = a.x - b.x, dy = a.y - b.y;
-    if (dx * dx + dy * dy < 90 * 90) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
-  }
-  ctx.stroke();
-  for (const p of PARTS) {
-    ctx.fillStyle = `rgba(57,255,136,${0.35 + p.r * 0.25})`;
-    ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+    if ((t + p.tick) % 0.8 < dtLast) p.ch = CODE[(Math.random() * CODE.length) | 0];
+    // encaixa na grade do fundo para mesclar com as formas
+    const c = (p.x / CELL) | 0, r = (p.y / CELL) | 0;
+    const speed = Math.min(1, Math.hypot(p.vx, p.vy) / 6);
+    const a = 0.22 + speed * 0.5;
+    ctx.fillStyle = speed > 0.35 ? `rgba(57,255,136,${a})` : `rgba(120,170,145,${a})`;
+    ctx.fillText(p.ch, c * CELL + 2, r * CELL);
   }
 }
 
 /* ---- loop ---- */
-let last = performance.now();
+let last = performance.now(), dtLast = 0.016;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!reduce) t += dt;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; dtLast = dt;
+  t += dt; // formas giram sempre, com ou sem interação
   mouse.x += (mouse.tx - mouse.x) * 0.08; mouse.y += (mouse.ty - mouse.y) * 0.08;
 
   ctx.fillStyle = '#050608'; ctx.fillRect(0, 0, W, H);
