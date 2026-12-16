@@ -49,8 +49,6 @@ grid.innerHTML = TOOLS.map((t, i) => `
     <div class="shot"><img src="${t.shot}" alt="Preview de ${t.name}"></div>
   </a>`).join('');
 
-document.getElementById('build-date').textContent = new Date().toISOString().slice(0, 10);
-setInterval(() => { document.getElementById('lat').textContent = (8 + Math.random() * 20 | 0) + 'ms'; }, 1400);
 
 /* =========================================================
    BACKGROUND — formas 3D posterizadas em código + partículas
