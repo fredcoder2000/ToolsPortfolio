@@ -77,37 +77,31 @@ addEventListener('resize', resize); resize();
 mouse.x = mouse.tx = W / 2; mouse.y = mouse.ty = H / 2;
 addEventListener('pointermove', e => { mouse.tx = e.clientX; mouse.ty = e.clientY; }, { passive: true });
 
-/* ---- geometria: nuvens de pontos ---- */
-function icosphere(r, n) {
-  const pts = []; const g = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < n; i++) {
-    const y = 1 - (i / (n - 1)) * 2, rad = Math.sqrt(1 - y * y), th = g * i;
-    pts.push([Math.cos(th) * rad * r, y * r, Math.sin(th) * rad * r]);
+/* ---- geometria: Suzanne amostrada como nuvem de pontos com normais ---- */
+function sampleMesh(mesh, n) {
+  const V = mesh.v, tris = [];
+  for (const f of mesh.f) for (let i = 1; i + 1 < f.length; i++) tris.push([f[0], f[i], f[i + 1]]);
+  const areas = tris.map(([a, b, c]) => {
+    const A = V[a], B = V[b], C = V[c];
+    const u = [B[0]-A[0], B[1]-A[1], B[2]-A[2]], w = [C[0]-A[0], C[1]-A[1], C[2]-A[2]];
+    const nx = u[1]*w[2]-u[2]*w[1], ny = u[2]*w[0]-u[0]*w[2], nz = u[0]*w[1]-u[1]*w[0];
+    return Math.hypot(nx, ny, nz) / 2;
+  });
+  const total = areas.reduce((p, q) => p + q, 0), pts = [];
+  for (let k = 0; k < tris.length; k++) {
+    const [a, b, c] = tris[k], A = V[a], B = V[b], C = V[c];
+    const u = [B[0]-A[0], B[1]-A[1], B[2]-A[2]], w = [C[0]-A[0], C[1]-A[1], C[2]-A[2]];
+    let nx = u[1]*w[2]-u[2]*w[1], ny = u[2]*w[0]-u[0]*w[2], nz = u[0]*w[1]-u[1]*w[0];
+    const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    const cnt = Math.max(1, Math.round(n * areas[k] / total));
+    for (let i = 0; i < cnt; i++) {
+      let r1 = Math.random(), r2 = Math.random(); if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+      pts.push([A[0]+u[0]*r1+w[0]*r2, A[1]+u[1]*r1+w[1]*r2, A[2]+u[2]*r1+w[2]*r2, nx, ny, nz]);
+    }
   }
   return pts;
 }
-function torus(R, r, n) {
-  const pts = [];
-  for (let i = 0; i < n; i++) {
-    const u = Math.random() * Math.PI * 2, v = Math.random() * Math.PI * 2;
-    pts.push([(R + r * Math.cos(v)) * Math.cos(u), r * Math.sin(v), (R + r * Math.cos(v)) * Math.sin(u)]);
-  }
-  return pts;
-}
-function cube(s, n) {
-  const pts = [];
-  for (let i = 0; i < n; i++) {
-    const f = i % 6, a = Math.random() * 2 - 1, b = Math.random() * 2 - 1;
-    const p = f === 0 ? [1, a, b] : f === 1 ? [-1, a, b] : f === 2 ? [a, 1, b] : f === 3 ? [a, -1, b] : f === 4 ? [a, b, 1] : [a, b, -1];
-    pts.push(p.map(v => v * s));
-  }
-  return pts;
-}
-const SHAPES = [
-  { pts: icosphere(1, 1400), pos: [-0.55, -0.1, 0], spin: [0.45, 0.7, 0.15], scale: 1 },
-  { pts: torus(1, 0.42, 1600), pos: [0.6, 0.25, 0.3], spin: [0.38, 0.25, 0.6], scale: 0.9 },
-  { pts: cube(0.75, 1000), pos: [0.1, -0.65, -0.4], spin: [0.3, 0.55, 0.4], scale: 0.8 },
-];
+const MONKEY = sampleMesh(SUZANNE, 32000);
 
 function rot(p, ax, ay, az) {
   let [x, y, z] = p, c, s;
@@ -124,34 +118,35 @@ function drawShapes() {
   if (depth.length !== n) { depth = new Float32Array(n); shade = new Float32Array(n); }
   depth.fill(-1e9); shade.fill(0);
 
-  const px = (mouse.x / W - 0.5), py = (mouse.y / H - 0.5);   // parallax
-  const base = Math.min(W, H) * 0.55;
-  const cx = W / 2, cy = H / 2;
+  const px = (mouse.x / W - 0.5), py = (mouse.y / H - 0.5);
+  const base = Math.min(W, H) * 1.15;
+  const cx = W / 2, cy = H / 2 + H * 0.04;
+  const ax = Math.sin(t * 0.35) * 0.18 + py * 0.35, ay = t * 0.55 + px * 0.6, az = 0;
+  const L = [0.85, 0.5, 0.35]; // luz
+  const ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
 
-  for (const sh of SHAPES) {
-    const ax = t * sh.spin[0] + py * 0.6, ay = t * sh.spin[1] + px * 0.8, az = t * sh.spin[2];
-    const ox = sh.pos[0] * W * 0.42 - px * 40, oy = sh.pos[1] * H * 0.42 - py * 40;
-    for (const p of sh.pts) {
-      const [x, y, z] = rot(p, ax, ay, az);
-      const zz = z * sh.scale + sh.pos[2];
-      const persp = 1 / (2.6 - zz);
-      const sx = cx + ox + x * sh.scale * base * persp;
-      const sy = cy + oy + y * sh.scale * base * persp;
-      const c = (sx / CELL) | 0, r = (sy / CELL) | 0;
-      if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
-      const i = r * cols + c;
-      if (zz > depth[i]) { depth[i] = zz; shade[i] = (zz + 1.2) / 2.4; }
+  for (const p of MONKEY) {
+    const [x, y, z] = rot([p[0], p[1], p[2]], ax, ay, az);
+    const [nx, ny, nz] = rot([p[3], p[4], p[5]], ax, ay, az);
+    const persp = 1 / (3.4 - z);
+    const sx = cx + x * base * persp * 1.15, sy = cy - y * base * persp * 1.15;
+    const c = (sx / CELL) | 0, r = (sy / CELL) | 0;
+    if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
+    const i = r * cols + c;
+    if (z > depth[i]) {
+      depth[i] = z;
+      const diff = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+      shade[i] = 0.3 + diff * 0.7;
     }
   }
 
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const i = r * cols + c; if (depth[i] < -1e8) continue;
     const lvl = Math.min(LEVELS - 1, Math.max(0, Math.round(shade[i] * (LEVELS - 1))));
-    if (lvl === 0) continue;
     const ch = lvl >= LEVELS - 2
       ? CODE[(c * 7 + r * 13 + ((t * 4) | 0)) % CODE.length]
-      : CHARS[lvl * 2];
-    const a = 0.18 + lvl * 0.19;
+      : CHARS[lvl * 2 + 1];
+    const a = 0.28 + lvl * 0.17;
     ctx.fillStyle = lvl === LEVELS - 1 ? `rgba(57,255,136,${a})` : `rgba(120,170,145,${a})`;
     ctx.fillText(ch, c * CELL + 2, r * CELL);
   }
