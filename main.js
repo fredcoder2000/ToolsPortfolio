@@ -7,62 +7,36 @@ const TOOLS = [
     url: 'https://rafaelrriva.github.io/CorteCut/',
     repo: 'https://github.com/rafaelrriva/CorteCut',
     logo: 'assets/cortecut.png',
-    desc: 'Recebe um vídeo longo e uma lista de cortes em texto livre, monta a timeline em formato reels com edição não destrutiva, legendas, lettering, mídias sobrepostas e trilha com fade.',
+    shot: 'assets/preview-cortecut.jpg',
+    desc: 'Corta vídeos longos por lista de cortes e edita reels com legendas.',
     tags: ['vídeo', 'reels', 'captions'],
-    preview: `
-      <div class="bar">timeline.reels</div>
-      <div class="track"></div>
-      <div class="clip"></div><div class="clip"></div><div class="clip"></div>
-      <div class="head"></div>
-      <div class="reel">9:16</div>
-      <div class="cap"><span>legenda sincronizada ao áudio</span></div>
-      <div class="list"><i>&gt;</i> 00:12 – 00:41<br><i>&gt;</i> 01:05 – 01:20<br><i>&gt;</i> 02:33 – 02:58</div>`,
-    cls: 'pv-cut',
   },
   {
     name: 'Gerador de Notícia',
     url: 'https://rafaelrriva.github.io/GeradorNoticia/',
     repo: 'https://github.com/rafaelrriva/GeradorNoticia',
     logo: 'assets/gerador-noticia.png',
-    desc: 'Transforma título, fonte e imagem em uma arte de notícia pronta para redes sociais, no padrão visual da TribeMD, com exportação em um clique.',
+    shot: 'assets/preview-gerador-noticia.jpg',
+    desc: 'Gera artes de notícia para redes sociais a partir do texto.',
     tags: ['social', 'arte', 'export'],
-    preview: `
-      <div class="bar">noticia.generate()</div>
-      <div class="frame"><div class="img"></div><div class="ttl"></div><div class="ttl"></div><div class="src"></div></div>
-      <div class="fields">
-        <div><b>título:</b> <span>Novo estudo aponta…</span></div>
-        <div><b>fonte:</b> <span>NEJM, 2026</span></div>
-        <div><b>imagem:</b> <span>capa.jpg ✓</span></div>
-      </div>
-      <div class="btn">▶ exportar PNG</div>`,
-    cls: 'pv-news',
   },
   {
     name: 'Gerador de Rodapé',
     url: 'https://rafaelrriva.github.io/GeradorRodapeTribe/',
     repo: 'https://github.com/rafaelrriva/GeradorRodapeTribe',
     logo: 'assets/gerador-rodape.png',
-    desc: 'Seleciona os logos do evento e das patrocinadoras, alinha tudo automaticamente e gera o rodapé pronto, já com o nome do arquivo padronizado.',
+    shot: 'assets/preview-gerador-rodape.jpg',
+    desc: 'Monta rodapés de logos de evento e patrocinadores em PNG/PSD.',
     tags: ['logos', 'layout', 'png'],
-    preview: `
-      <div class="bar">rodape.build</div>
-      <div class="sel"><span class="on">tribe</span><span class="on">hemo</span><span>obr</span><span class="on">pharma_a</span><span class="on">pharma_b</span><span>+</span></div>
-      <div class="file">↓ <i>rodapé_hemo_pharmaA_pharmaB.png</i></div>
-      <div class="canvas"><div class="lg"></div><div class="lg"></div><div class="lg"></div><div class="lg"></div><div class="lg"></div></div>`,
-    cls: 'pv-foot',
   },
   {
     name: 'Gerador de Lettering',
     url: 'https://rafaelrriva.github.io/GeradorLettering/',
     repo: 'https://github.com/rafaelrriva/GeradorLettering',
     logo: 'assets/gerador-lettering.png',
-    desc: 'Cria letterings com tipografia, cor e efeitos configuráveis, prontos para sobrepor em vídeos e artes — usado também dentro do CorteCut.',
+    shot: 'assets/preview-gerador-lettering.jpg',
+    desc: 'Cria letterings animados de nome e CRM para vídeos.',
     tags: ['tipografia', 'overlay', 'svg'],
-    preview: `
-      <div class="bar">lettering.render</div>
-      <div class="word">LETTERING</div>
-      <div class="ctl"><span>font <i>Mono 800</i></span><span>cor <i>#39ff88</i></span><span>fx <i>glow</i></span></div>`,
-    cls: 'pv-let',
   },
 ];
 
@@ -70,14 +44,11 @@ const TOOLS = [
 const grid = document.getElementById('tools');
 grid.innerHTML = TOOLS.map((t, i) => `
   <a class="card" href="${t.url}" target="_blank" rel="noopener" aria-label="${t.name}">
-    <div class="card-head mono"><span class="idx">0${i + 1}</span><span>${t.url.replace(/^https?:\/\//, '')}</span></div>
+    <div class="card-head mono"><span class="idx">0${i + 1}</span><span>${t.url.replace(/^https?:\/\//, '')}</span><span class="cta">abrir →</span></div>
     <div class="logo"><img src="${t.logo}" alt="${t.name}"></div>
     <p>${t.desc}</p>
-    <div class="preview ${t.cls}">${t.preview}</div>
-    <div class="card-foot mono">
-      <div class="tags">${t.tags.map(x => `<span>${x}</span>`).join('')}</div>
-      <span class="cta">abrir →</span>
-    </div>
+    <div class="shot"><img src="${t.shot}" alt="Preview de ${t.name}" loading="lazy"></div>
+    <div class="tags mono">${t.tags.map(x => `<span>${x}</span>`).join('')}</div>
   </a>`).join('');
 
 document.getElementById('build-date').textContent = new Date().toISOString().slice(0, 10);
