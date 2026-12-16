@@ -44,11 +44,14 @@ const TOOLS = [
 const grid = document.getElementById('tools');
 grid.innerHTML = TOOLS.map((t, i) => `
   <a class="card" href="${t.url}" target="_blank" rel="noopener" aria-label="${t.name}">
-    <div class="card-head mono"><span class="idx">0${i + 1}</span><span>${t.url.replace(/^https?:\/\//, '')}</span><span class="cta">abrir →</span></div>
+    <span class="idx mono">0${i + 1}</span>
     <div class="logo"><img src="${t.logo}" alt="${t.name}"></div>
-    <p>${t.desc}</p>
-    <div class="shot"><img src="${t.shot}" alt="Preview de ${t.name}" loading="lazy"></div>
-    <div class="tags mono">${t.tags.map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="info">
+      <p>${t.desc}</p>
+      <div class="meta mono"><span>${t.url.replace(/^https?:\/\//, '')}</span>${t.tags.map(x => `<span>${x}</span>`).join('')}</div>
+    </div>
+    <div class="shot"><img src="${t.shot}" alt="Preview de ${t.name}"></div>
+    <span class="cta mono">abrir →</span>
   </a>`).join('');
 
 document.getElementById('build-date').textContent = new Date().toISOString().slice(0, 10);
@@ -108,9 +111,9 @@ function cube(s, n) {
   return pts;
 }
 const SHAPES = [
-  { pts: icosphere(1, 1400), pos: [-0.55, -0.1, 0], spin: [0.21, 0.33, 0.07], scale: 1 },
-  { pts: torus(1, 0.42, 1600), pos: [0.6, 0.25, 0.3], spin: [0.17, 0.11, 0.29], scale: 0.9 },
-  { pts: cube(0.75, 1000), pos: [0.1, -0.65, -0.4], spin: [0.13, 0.27, 0.19], scale: 0.8 },
+  { pts: icosphere(1, 1400), pos: [-0.55, -0.1, 0], spin: [0.32, 0.5, 0.1], scale: 1 },
+  { pts: torus(1, 0.42, 1600), pos: [0.6, 0.25, 0.3], spin: [0.26, 0.18, 0.44], scale: 0.9 },
+  { pts: cube(0.75, 1000), pos: [0.1, -0.65, -0.4], spin: [0.2, 0.4, 0.28], scale: 0.8 },
 ];
 
 function rot(p, ax, ay, az) {
