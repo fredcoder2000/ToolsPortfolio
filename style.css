@@ -100,7 +100,9 @@ h1 { font-family: var(--mono); font-weight: 800; font-size: clamp(36px, 5.5vw, 6
 .card:hover::before { opacity: 1; }
 .idx { font-size: 11px; color: var(--acid); }
 .logo { display: flex; align-items: center; }
-.logo img { max-height: 34px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 0 10px rgba(57,255,136,.18)); }
+.logo img { max-height: 34px; }
+.card:first-child .logo img { max-height: 44px; }
+.logo img {  max-width: 100%; object-fit: contain; filter: drop-shadow(0 0 10px rgba(57,255,136,.18)); }
 .info { min-width: 0; }
 .card p { margin: 0; font-size: 13.5px; color: #c6d0cb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta { display: flex; gap: 10px; margin-top: 4px; font-size: 10px; color: var(--dim); }
