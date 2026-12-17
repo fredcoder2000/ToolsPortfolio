@@ -168,3 +168,16 @@ footer { display: flex; justify-content: space-between; padding: 20px clamp(18px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* faixa "work in progress" sobre o print */
+.shot { position: relative; }
+.wip {
+  position: absolute; left: -30%; right: -30%; top: 50%;
+  transform: translateY(-50%) rotate(-12deg);
+  padding: 5px 0; text-align: center;
+  font-size: 11px; font-weight: 800; letter-spacing: .18em; color: #0e100f;
+  background: repeating-linear-gradient(135deg, #ffe066 0 14px, #ffd23f 14px 28px);
+  border-top: 2px solid #0e100f; border-bottom: 2px solid #0e100f;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+  pointer-events: none; z-index: 2;
+}

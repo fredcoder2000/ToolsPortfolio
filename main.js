@@ -46,6 +46,7 @@ const TOOLS = [
     shot: 'assets/preview-gerador-qrcode.jpg',
     desc: 'Cria QR codes dinâmicos com link curto e destino editável.',
     tags: ['qr', 'link', 'redirect'],
+    wip: true,
   },
 ];
 
@@ -55,7 +56,7 @@ grid.innerHTML = TOOLS.map((t, i) => `
   <a class="card" href="${t.url}" target="_blank" rel="noopener" aria-label="${t.name}">
     <span class="idx mono">0${i + 1}</span>
     <div class="logo"><img src="${t.logo}" alt="${t.name}"></div>
-    <div class="shot"><img src="${t.shot}" alt="Preview de ${t.name}"></div>
+    <div class="shot"><img src="${t.shot}" alt="Preview de ${t.name}">${t.wip ? '<span class="wip mono">WORK IN PROGRESS</span>' : ''}</div>
   </a>`).join('');
 
 
