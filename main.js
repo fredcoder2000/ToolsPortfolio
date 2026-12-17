@@ -56,7 +56,7 @@ grid.innerHTML = TOOLS.map((t, i) => `
 const cv = document.getElementById('bg');
 const CS = getComputedStyle(document.documentElement);
 const ACC = (CS.getPropertyValue('--accent-rgb').trim() || '157,92,255');
-const ACB = (CS.getPropertyValue('--accent-b-rgb').trim() || '42,234,195');
+const ACB = (CS.getPropertyValue('--green-rgb').trim() || CS.getPropertyValue('--accent-b-rgb').trim() || '10,228,72');
 // degradê de verde para o fundo: do verde profundo ao verde-água claro
 const [gr, gg, gb] = ACB.split(',').map(Number);
 const GREENS = [0.18, 0.38, 0.62, 0.85, 1].map((k, i) => i < 4
