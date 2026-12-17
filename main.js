@@ -54,6 +54,9 @@ grid.innerHTML = TOOLS.map((t, i) => `
    BACKGROUND — formas 3D posterizadas em código + partículas
    ========================================================= */
 const cv = document.getElementById('bg');
+const CS = getComputedStyle(document.documentElement);
+const ACC = (CS.getPropertyValue('--accent-rgb').trim() || '157,92,255');
+const ACB = (CS.getPropertyValue('--accent-b-rgb').trim() || '90,216,255');
 const ctx = cv.getContext('2d', { alpha: false });
 let W, H, DPR, cols, rows;
 const CELL = 14;                       // tamanho da célula de caractere
@@ -147,7 +150,7 @@ function drawShapes() {
       ? CODE[(c * 7 + r * 13 + ((t * 4) | 0)) % CODE.length]
       : CHARS[lvl * 2 + 1];
     const a = 0.28 + lvl * 0.17;
-    ctx.fillStyle = lvl === LEVELS - 1 ? `rgba(57,255,136,${a})` : `rgba(120,170,145,${a})`;
+    ctx.fillStyle = lvl === LEVELS - 1 ? `rgba(${ACC},${a})` : `rgba(${ACB},${a * .7})`;
     ctx.fillText(ch, c * CELL + 2, r * CELL);
   }
 }
@@ -171,7 +174,7 @@ function drawParticles() {
     const c = (p.x / CELL) | 0, r = (p.y / CELL) | 0;
     const speed = Math.min(1, Math.hypot(p.vx, p.vy) / 6);
     const a = 0.22 + speed * 0.5;
-    ctx.fillStyle = speed > 0.35 ? `rgba(57,255,136,${a})` : `rgba(120,170,145,${a})`;
+    ctx.fillStyle = speed > 0.35 ? `rgba(${ACC},${a})` : `rgba(${ACB},${a * .7})`;
     ctx.fillText(p.ch, c * CELL + 2, r * CELL);
   }
 }
@@ -183,7 +186,7 @@ function frame(now) {
   t += dt; // formas giram sempre, com ou sem interação
   mouse.x += (mouse.tx - mouse.x) * 0.08; mouse.y += (mouse.ty - mouse.y) * 0.08;
 
-  ctx.fillStyle = '#050608'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = CS.getPropertyValue('--bg').trim() || '#0e0f14'; ctx.fillRect(0, 0, W, H);
   // grade sutil
   ctx.strokeStyle = 'rgba(255,255,255,.025)'; ctx.lineWidth = 1; ctx.beginPath();
   for (let x = 0; x < W; x += CELL * 6) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
