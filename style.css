@@ -85,6 +85,7 @@ h1 { font-family: var(--mono); font-weight: 800; font-size: clamp(36px, 5.5vw, 6
 }
 .card:nth-child(1) { animation-delay: .05s } .card:nth-child(2) { animation-delay: .13s }
 .card:nth-child(3) { animation-delay: .21s } .card:nth-child(4) { animation-delay: .29s }
+.card:nth-child(5) { animation-delay: .37s }
 @keyframes rise { to { opacity: 1; transform: none; } }
 .card::before {
   content: ""; position: absolute; inset: 6px; pointer-events: none;

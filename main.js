@@ -38,6 +38,15 @@ const TOOLS = [
     desc: 'Cria letterings animados de nome e CRM para vídeos.',
     tags: ['tipografia', 'overlay', 'svg'],
   },
+  {
+    name: 'Gerador de QR Code',
+    url: 'https://rafaelrriva.github.io/qrdinamico/',
+    repo: 'https://github.com/rafaelrriva/qrdinamico',
+    logo: 'assets/gerador-qrcode.png',
+    shot: 'assets/preview-gerador-qrcode.jpg',
+    desc: 'Cria QR codes dinâmicos com link curto e destino editável.',
+    tags: ['qr', 'link', 'redirect'],
+  },
 ];
 
 /* ---------- render cards ---------- */
