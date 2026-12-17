@@ -56,7 +56,12 @@ grid.innerHTML = TOOLS.map((t, i) => `
 const cv = document.getElementById('bg');
 const CS = getComputedStyle(document.documentElement);
 const ACC = (CS.getPropertyValue('--accent-rgb').trim() || '157,92,255');
-const ACB = (CS.getPropertyValue('--accent-b-rgb').trim() || '90,216,255');
+const ACB = (CS.getPropertyValue('--accent-b-rgb').trim() || '42,234,195');
+// degradê de verde para o fundo: do verde profundo ao verde-água claro
+const [gr, gg, gb] = ACB.split(',').map(Number);
+const GREENS = [0.18, 0.38, 0.62, 0.85, 1].map((k, i) => i < 4
+  ? `${Math.round(gr * k)},${Math.round(gg * k)},${Math.round(gb * k)}`
+  : `${Math.round(gr + (255 - gr) * .35)},${Math.round(gg + (255 - gg) * .35)},${Math.round(gb + (255 - gb) * .35)}`);
 const ctx = cv.getContext('2d', { alpha: false });
 let W, H, DPR, cols, rows;
 const CELL = 14;                       // tamanho da célula de caractere
@@ -150,7 +155,7 @@ function drawShapes() {
       ? CODE[(c * 7 + r * 13 + ((t * 4) | 0)) % CODE.length]
       : CHARS[lvl * 2 + 1];
     const a = 0.28 + lvl * 0.17;
-    ctx.fillStyle = lvl === LEVELS - 1 ? `rgba(${ACC},${a})` : `rgba(${ACB},${a * .7})`;
+    ctx.fillStyle = `rgba(${GREENS[lvl]},${a})`;
     ctx.fillText(ch, c * CELL + 2, r * CELL);
   }
 }
@@ -174,7 +179,7 @@ function drawParticles() {
     const c = (p.x / CELL) | 0, r = (p.y / CELL) | 0;
     const speed = Math.min(1, Math.hypot(p.vx, p.vy) / 6);
     const a = 0.22 + speed * 0.5;
-    ctx.fillStyle = speed > 0.35 ? `rgba(${ACC},${a})` : `rgba(${ACB},${a * .7})`;
+    ctx.fillStyle = `rgba(${GREENS[Math.min(4, 1 + Math.round(speed * 3))]},${a})`;
     ctx.fillText(p.ch, c * CELL + 2, r * CELL);
   }
 }

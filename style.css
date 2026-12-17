@@ -1,12 +1,14 @@
 :root {
   /* cores vêm do RivatoolsTheme (tokens.css): --bg, --fg, --dim, --accent (roxo), --accent-b (azul-claro) */
   --ink: var(--fg);
-  --acid: var(--accent);
-  --acid-soft: rgba(var(--accent-rgb), .14);
+  /* roxo mais brilhante para contornos/realces (roxo da paleta clareado com o branco) */
+  --acid: color-mix(in srgb, var(--accent) 62%, var(--pal-3));
+  --acid-soft: color-mix(in srgb, var(--acid) 16%, transparent);
   --cyan: var(--accent-b);
   --mag: var(--sky-2);
   --panel: rgba(12, 12, 20, .78);
-  --line: rgba(var(--accent-rgb), .22);
+  --line: color-mix(in srgb, var(--acid) 70%, transparent);
+  --acid-rgb: 184, 139, 251;
   --sans: 'Inter', system-ui, sans-serif;
 }
 
@@ -94,18 +96,18 @@ h1 { font-family: var(--mono); font-weight: 800; font-size: clamp(36px, 5.5vw, 6
   opacity: .5; transition: opacity .25s;
 }
 .card:hover { transform: translateX(4px); border-color: var(--acid);
-  box-shadow: 0 0 0 1px var(--acid-soft), 0 16px 40px -18px rgba(var(--accent-rgb),.35); }
+  box-shadow: 0 0 0 1px var(--acid-soft), 0 16px 40px -18px rgba(var(--acid-rgb),.35); }
 .card:hover::before { opacity: 1; }
 .idx { font-size: 11px; color: var(--acid); }
 .logo { display: flex; align-items: center; }
 .logo img { max-height: 34px; }
 .card:first-child .logo img { max-height: 44px; }
-.logo img {  max-width: 100%; object-fit: contain; filter: drop-shadow(0 0 10px rgba(var(--accent-rgb),.18)); }
+.logo img {  max-width: 100%; object-fit: contain; filter: drop-shadow(0 0 10px rgba(var(--acid-rgb),.18)); }
 .info { min-width: 0; }
 .card p { margin: 0; font-size: 13.5px; color: #c6d0cb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta { display: flex; gap: 10px; margin-top: 4px; font-size: 10px; color: var(--dim); }
 .meta span + span::before { content: "·"; margin-right: 10px; }
-.shot { height: 86px; border: 1px solid var(--acid); box-shadow: 0 0 0 1px rgba(var(--accent-rgb),.15), 0 0 14px rgba(var(--accent-rgb),.15); background: #07090b; overflow: hidden; }
+.shot { height: 86px; border: 1px solid var(--acid); box-shadow: 0 0 0 1px rgba(var(--acid-rgb),.15), 0 0 14px rgba(var(--acid-rgb),.15); background: #07090b; overflow: hidden; }
 .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top;
   filter: saturate(.85); transition: filter .3s, transform .5s; }
 .card:hover .shot img { filter: saturate(1.1); transform: scale(1.04); }
