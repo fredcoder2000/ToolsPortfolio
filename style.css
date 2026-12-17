@@ -2,12 +2,12 @@
   /* cores vêm do RivatoolsTheme (tokens.css): --bg, --fg, --dim, --accent (roxo), --accent-b (azul-claro) */
   --ink: var(--fg);
   /* roxo mais brilhante para contornos/realces (roxo da paleta clareado com o branco) */
-  --acid: color-mix(in srgb, var(--accent) 62%, var(--pal-3));
+  --acid: var(--accent-bright);
   --acid-soft: color-mix(in srgb, var(--acid) 16%, transparent);
   --cyan: var(--accent-b);
   --mag: var(--sky-2);
   --panel: rgba(12, 12, 20, .78);
-  --line: color-mix(in srgb, var(--acid) 70%, transparent);
+  --line: var(--line-accent);
   --acid-rgb: 184, 139, 251;
   --sans: 'Inter', system-ui, sans-serif;
 }
