@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rafaelrriva // tools</title>
+<meta name="claude:search" content="Portfólio de ferramentas web com estética hacker: cards com logo, descrição e preview animado de CorteCut, Gerador de Notícia, Gerador de Rodapé e Gerador de Lettering. Fundo com formas 3D em caracteres de código e partículas que seguem o mouse. Landing page / hub de links.">
+<meta name="description" content="Portfólio de ferramentas: CorteCut, Gerador de Notícia, Gerador de Rodapé e Gerador de Lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../rivatools-theme/tokens.css">
+<link rel="stylesheet" href="https://rafaelrriva.github.io/RivatoolsTheme/v2/tokens.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <span class="dot"></span>
+    <span class="mono">rafaelrriva<span class="dim">@</span>tools<span class="cursor">_</span></span>
+  </div>
+  <nav class="mono">
+    <a href="#tools">[ferramentas]</a>
+    <a href="https://github.com/rafaelrriva" target="_blank" rel="noopener">[github]</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 class="glitch" data-text="FERRAMENTAS">FERRAMENTAS</h1>
+  </section>
+
+  <section id="tools" class="grid" aria-label="Ferramentas">
+    <!-- cards injetados por main.js -->
+  </section>
+</main>
+
+<footer class="mono">
+  <span>&gt; made by rafaelrriva</span>
+  <span class="dim">[ESC] para sair do nada</span>
+</footer>
+
+<script src="suzanne.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
