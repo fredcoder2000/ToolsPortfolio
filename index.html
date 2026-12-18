@@ -451,7 +451,19 @@
     .enter-btn:hover { box-shadow: 0 0 40px hsla(var(--hue-b), 85%, 65%, 0.45), 0 0 90px hsla(var(--hue-a), 90%, 60%, 0.25); }
     .back-btn:hover, .tools-nav button:hover { border-color: hsla(var(--hue-b), 85%, 72%, 0.8) !important; box-shadow: 0 0 22px hsla(var(--hue-b), 85%, 62%, 0.35); }
 
-    /* card "Portfolio" (sem link por enquanto) */
+    /* card "Portfolio": print do Behance rolando devagar, em loop */
+    .tool-shot.is-scroll img {
+      width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%;
+      animation: behanceScroll 55s ease-in-out infinite alternate;
+    }
+    @keyframes behanceScroll { 0%, 6% { object-position: 50% 0%; } 94%, 100% { object-position: 50% 100%; } }
+    .tool-shot.is-scroll small {
+      position: absolute; right: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(9, 9, 11, 0.72); backdrop-filter: blur(6px);
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #fff;
+    }
+    @media (prefers-reduced-motion: reduce) { .tool-shot.is-scroll img { animation: none; } }
+    /* card "Portfolio" (capa antiga, sem uso) */
     .tool-logo .wordmark { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(18px, 2vw, 24px); letter-spacing: -0.01em; color: #f4f4f5; }
     .tool-shot.is-cover {
       display: grid; place-items: center;
@@ -654,7 +666,7 @@
 
       // ===== Ferramentas (cards do carrossel) =====
       const TOOLS = [
-        { name: 'Portfolio', text: true, url: 'https://www.behance.net/RafaelRiva', sub: 'Behance' },
+        { name: 'Portfolio', text: true, url: 'https://www.behance.net/RafaelRiva', sub: 'Behance', shot: 'assets/preview-behance.jpg' },
         { name: 'CorteCut', url: 'https://rafaelrriva.github.io/CorteCut/', logo: 'assets/cortecut.png', shot: 'assets/preview-cortecut.jpg' },
         { name: 'Gerador de Notícia', url: 'https://rafaelrriva.github.io/GeradorNoticia/', logo: 'assets/gerador-noticia.png', shot: 'assets/preview-gerador-noticia.jpg' },
         { name: 'Gerador de Rodapé', url: 'https://rafaelrriva.github.io/GeradorRodapeTribe/', logo: 'assets/gerador-rodape.png', shot: 'assets/preview-gerador-rodape.jpg' },
@@ -671,7 +683,7 @@
       track.innerHTML = TOOLS.map((t, i) => t.text ? `
         <a class="tool-card is-text" href="${t.url}" target="_blank" rel="noopener" draggable="false" aria-label="${t.name} no ${t.sub}">
           <div class="tool-logo"><span class="wordmark">${t.name}</span></div>
-          <div class="tool-shot is-cover"><span>${t.name}</span><small>${t.sub} &nearr;</small></div>
+          <div class="tool-shot is-scroll"><img src="${t.shot}" alt="" draggable="false"><small>${t.sub} &nearr;</small></div>
         </a>` : `
         <a class="tool-card" href="${t.url}" target="_blank" rel="noopener" draggable="false" aria-label="${t.name}">
           <div class="tool-logo"><img src="${t.logo}" alt="${t.name}" draggable="false"></div>
