@@ -6,31 +6,11 @@
   <title>Rafael R. Riva — Tools Portfolio</title>
   <meta name="claude:search" content="Portfólio de ferramentas com intro 3D: letras R distorcidas orbitando sobre fundo escuro com anéis e partículas. Ao clicar em Enter, os R giram num cilindro vertical com palavras nas laterais e aparece um carrossel horizontal de cards com logo e print de cada ferramenta (CorteCut, Gerador de Notícia, Rodapé, Lettering, QR Code).">
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Syne', 'sans-serif'],
-            sans: ['Space Grotesk', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            obsidian: '#09090b',
-          }
-        }
-      }
-    };
-  </script>
 
   <style>
     :root {
@@ -45,6 +25,22 @@
     * {
       box-sizing: border-box;
     }
+
+    /* Antes vinha do Tailwind (CDN): agora fixo aqui */
+    button { font: inherit; color: inherit; background: none; border: 0; margin: 0; }
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    ::selection { background: #e4e4e7; color: #09090b; }
+    .enter-btn {
+      border-radius: 999px; padding: 16px 48px; cursor: pointer;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 16px;
+      text-transform: uppercase; letter-spacing: 0.3em; color: #f4f4f5;
+    }
+    .back-btn {
+      border-radius: 999px; padding: 8px 20px; cursor: pointer;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 16px;
+      text-transform: uppercase; letter-spacing: 0.18em; color: #d4d4d8;
+    }
+    .back-btn:hover { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
 
     html, body {
       margin: 0;
@@ -93,11 +89,12 @@
       inset: 0;
       z-index: 3;
       pointer-events: none;
-      background: radial-gradient(
-        600px circle at calc(var(--mx) * 100%) calc(var(--my) * 100%),
-        rgba(255, 255, 255, 0.06),
-        transparent 60%
-      );
+      background:
+        radial-gradient(520px circle at calc(var(--mx) * 100%) calc(var(--my) * 100%),
+          hsla(var(--hue-b), 85%, 62%, 0.16), transparent 62%),
+        radial-gradient(260px circle at calc(var(--mx) * 100%) calc(var(--my) * 100%),
+          hsla(var(--hue-a), 90%, 70%, 0.14), transparent 70%);
+      mix-blend-mode: screen;
     }
 
     /* Subtle film grain overlay (always kept on) */
@@ -434,9 +431,47 @@
     .tools-track { perspective: 1300px; perspective-origin: 50% 50%; }
     .tool-card { transition: border-color 0.3s ease, box-shadow 0.35s ease !important; transform-origin: 50% 50%; }
     .tool-card { -webkit-box-reflect: below 6px linear-gradient(transparent 72%, rgba(255, 255, 255, 0.10)); }
+
+    /* hover dos cards com cor */
+    .tool-card { isolation: isolate; }   /* já é position: absolute */
+    .tool-card::before {
+      content: ""; position: absolute; inset: -1px; border-radius: inherit; z-index: -1; padding: 1px;
+      background: linear-gradient(135deg, hsl(var(--hue-a), 90%, 68%), hsl(var(--hue-b), 85%, 65%), #5ad8ff);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .tool-card:hover::before { opacity: 1; }
+    .tool-card:hover {
+      border-color: transparent !important;
+      box-shadow: 0 0 0 1px hsla(var(--hue-b), 85%, 65%, 0.35), 0 24px 70px -18px hsla(var(--hue-b), 85%, 60%, 0.65), 0 0 60px -10px hsla(var(--hue-a), 90%, 62%, 0.45) !important;
+    }
+    .tool-card .tool-shot img { transition: filter 0.35s ease; }
+    .tool-card:hover .tool-shot img { filter: saturate(1.25) brightness(1.06); }
+    .enter-btn:hover { box-shadow: 0 0 40px hsla(var(--hue-b), 85%, 65%, 0.45), 0 0 90px hsla(var(--hue-a), 90%, 60%, 0.25); }
+    .back-btn:hover, .tools-nav button:hover { border-color: hsla(var(--hue-b), 85%, 72%, 0.8) !important; box-shadow: 0 0 22px hsla(var(--hue-b), 85%, 62%, 0.35); }
+
+    /* card "Portfolio" (sem link por enquanto) */
+    .tool-card.is-text { cursor: default; }
+    .tool-logo .wordmark { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(18px, 2vw, 24px); letter-spacing: -0.01em; color: #f4f4f5; }
+    .tool-shot.is-cover {
+      display: grid; place-items: center;
+      background:
+        radial-gradient(120% 90% at 20% 10%, hsla(var(--hue-a), 80%, 55%, 0.55), transparent 60%),
+        radial-gradient(110% 90% at 90% 100%, hsla(var(--hue-b), 80%, 55%, 0.55), transparent 60%),
+        #111118;
+    }
+    .tool-shot.is-cover span {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: calc(var(--card-w) * 0.082); white-space: nowrap;
+      letter-spacing: -0.01em; text-transform: uppercase; color: #fff; opacity: 0.9;
+    }
+    .tool-shot.is-cover small {
+      position: absolute; bottom: 10px; left: 0; right: 0; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255,255,255,0.7);
+    }
   </style>
 </head>
-<body data-mode="welcome" class="antialiased selection:bg-zinc-200 selection:text-zinc-950">
+<body data-mode="welcome">
 
   <!-- Hidden SVG Displacement Filter Bank -->
   <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
@@ -537,7 +572,7 @@
   <section class="welcome-ui" id="welcomeScreen">
     <button
       id="enterBtn"
-      class="enter-btn rounded-full px-12 py-4 font-mono text-xs uppercase tracking-[0.3em] text-zinc-100 cursor-pointer"
+      class="enter-btn"
       type="button"
     >
       <span>Enter</span>
@@ -558,7 +593,7 @@
   <button
     id="backToIntroBtn"
     type="button"
-    class="back-btn rounded-full px-5 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-300 hover:border-white/50 hover:text-white cursor-pointer"
+    class="back-btn"
   >
     Back to Intro
   </button>
@@ -620,6 +655,7 @@
 
       // ===== Ferramentas (cards do carrossel) =====
       const TOOLS = [
+        { name: 'Portfolio', text: true },   // sem link por enquanto
         { name: 'CorteCut', url: 'https://rafaelrriva.github.io/CorteCut/', logo: 'assets/cortecut.png', shot: 'assets/preview-cortecut.jpg' },
         { name: 'Gerador de Notícia', url: 'https://rafaelrriva.github.io/GeradorNoticia/', logo: 'assets/gerador-noticia.png', shot: 'assets/preview-gerador-noticia.jpg' },
         { name: 'Gerador de Rodapé', url: 'https://rafaelrriva.github.io/GeradorRodapeTribe/', logo: 'assets/gerador-rodape.png', shot: 'assets/preview-gerador-rodape.jpg' },
@@ -633,7 +669,11 @@
       const countEl = document.getElementById('toolsCount');
       const pad = n => String(n).padStart(2, '0');
 
-      track.innerHTML = TOOLS.map((t, i) => `
+      track.innerHTML = TOOLS.map((t, i) => t.text ? `
+        <div class="tool-card is-text" role="group" aria-label="${t.name}">
+          <div class="tool-logo"><span class="wordmark">${t.name}</span></div>
+          <div class="tool-shot is-cover"><span>${t.name}</span><small>Em breve</small></div>
+        </div>` : `
         <a class="tool-card" href="${t.url}" target="_blank" rel="noopener" draggable="false" aria-label="${t.name}">
           <div class="tool-logo"><img src="${t.logo}" alt="${t.name}" draggable="false"></div>
           <div class="tool-shot"><img src="${t.shot}" alt="" draggable="false">${t.wip ? '<span class="wip">Work in progress</span>' : ''}</div>
@@ -899,18 +939,18 @@
       // Geometria do cilindro (sem sobreposição em telas pequenas)
       function cylinderGeom() {
         const count = cylinderOrbs.length, step = 360 / count;
-        const freeH = Math.max(160, ch - 2 * 56);
+        const freeH = Math.max(160, ch * 1.7);           // cilindro passa das bordas: R bem grandes, quase cobrindo a tela
         const orbW = r1.offsetWidth || 1, orbH = r1.offsetHeight || 1;
         const wordW = leftWordEls[0].offsetWidth || 80;
         const gap = 1.06, sinStep = Math.sin((step * Math.PI) / 180);
         const Pp = parseFloat(getComputedStyle(rStage).perspective) || 1000;
-        const sWide = (cw - 2 * (wordW + 18) - 16) / (orbW * 1.32);
+        const sWide = (cw * 0.92 - 2 * (wordW + 18)) / (orbW * 1.32);
         let maxRadius = freeH / 2 * 0.86, s = 1, radius = maxRadius;
         for (let k = 0; k < 4; k++) {
           const mag = Pp / Math.max(Pp - radius, 1);
           maxRadius = (freeH / 2 - (orbH * s * mag) / 2) / mag;
           const sFit = (maxRadius * sinStep) / (orbH * gap * mag);
-          s = Math.max(0.22, Math.min(1, sFit, sWide));
+          s = Math.max(0.22, Math.min(3, sFit, sWide));   // pode crescer além do tamanho base
           radius = Math.max(60, Math.min(maxRadius, (orbH * s * gap) / sinStep));
         }
         const sideOffset = Math.min(cw / 2 - wordW / 2 - 8, (orbW * 1.32 * s) / 2 + 18 + wordW / 2);
