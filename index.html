@@ -94,7 +94,6 @@
           hsla(var(--hue-b), 85%, 62%, 0.16), transparent 62%),
         radial-gradient(260px circle at calc(var(--mx) * 100%) calc(var(--my) * 100%),
           hsla(var(--hue-a), 90%, 70%, 0.14), transparent 70%);
-      mix-blend-mode: screen;
     }
 
     /* Subtle film grain overlay (always kept on) */
@@ -480,6 +479,17 @@
       position: absolute; bottom: 10px; left: 0; right: 0; text-align: center;
       font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255,255,255,0.7);
     }
+
+    /* ===== Desempenho ===== */
+    /* os 7 R extras são cópias dos 3 primeiros: não precisam do filtro de distorção (só aparecem no cilindro) */
+    .r-orb-extra .r-front-layer { filter: none !important; }
+    /* desfoque de vidro e reflexo só no card do centro; os laterais usam fundo sólido */
+    .tool-card:not(.is-active) {
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+      background: rgba(12, 12, 16, 0.9) !important;
+      -webkit-box-reflect: none !important;
+    }
+    .tool-card, .r-orb, .r-side-word { contain: layout style; }
   </style>
 </head>
 <body data-mode="welcome">
@@ -699,11 +709,14 @@
       const n = cards.length;
       const clampPos = (v) => Math.max(0, Math.min(n - 1, v));
       const rubber = (v) => v < 0 ? -0.35 * Math.tanh(-v / 0.35) : v > n - 1 ? (n - 1) + 0.35 * Math.tanh((v - (n - 1)) / 0.35) : v;
+      let unitCache = null;
       function unit() {
+        if (unitCache) return unitCache;
         const cardW = cards[0].offsetWidth;
         const gap = parseFloat(getComputedStyle(track).getPropertyValue('--gap')) || 20;
-        return { cardW, gap, near: cardW * 0.8 + gap, far: cardW * 0.42 + gap * 0.4 };
+        return (unitCache = { cardW, gap, near: cardW * 0.8 + gap, far: cardW * 0.42 + gap * 0.4 });
       }
+      window.addEventListener('resize', () => { unitCache = null; lastLaidPos = NaN; });
       function layout() {
         const u = unit();
         const active = Math.round(clampPos(pos));
@@ -732,10 +745,15 @@
       nextBtn.addEventListener('click', () => goTool(Math.round(targetPos) + 1));
 
       // animação contínua do carrossel (mola suave até o card alvo)
+      let lastLaidPos = NaN, lastShown = -1;
       (function tick() {
-        if (!interacting) pos += (targetPos - pos) * 0.14;
-        if (Math.abs(targetPos - pos) < 0.0005 && !interacting) pos = targetPos;
-        layout();
+        if (!document.hidden && body.getAttribute('data-mode') === 'entered') {
+          if (!interacting) pos += (targetPos - pos) * 0.14;
+          if (Math.abs(targetPos - pos) < 0.0005 && !interacting) pos = targetPos;
+          const shown = Math.round(clampPos(interacting ? pos : targetPos));
+          // parado e sem mudança: não mexe em nada
+          if (pos !== lastLaidPos || shown !== lastShown) { layout(); lastLaidPos = pos; lastShown = shown; }
+        }
         requestAnimationFrame(tick);
       })();
 
@@ -802,7 +820,7 @@
       let ch = window.innerHeight;
 
       function resizeBgCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         cw = window.innerWidth;
         ch = window.innerHeight;
         bgCanvas.width = Math.floor(cw * dpr);
@@ -921,6 +939,12 @@
       const P_DUR = 1400;                    // ms
       let tw = 0;                            // relógio da home: só anda com a home parada; 0 = posição inicial
       let dispPhase = 0;                     // fase do displacement (sempre evoluindo)
+      let frameNo = 0, dispZeroed = false;
+      let lastVars = { mx: '', my: '', ha: '', hb: '' };
+      const varTargets = [
+        document.querySelector('.intro-gradient'), document.querySelector('.cursor-glow'),
+        toolsEl, enterBtn, backToIntroBtn,
+      ].filter(Boolean);
       let lastTime = 0, prevMX = 0.5, prevMY = 0.5;
       const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       const lerp = (a, b, k) => a + (b - a) * k;
@@ -948,7 +972,14 @@
       });
 
       // Geometria do cilindro (sem sobreposição em telas pequenas)
+      let geomCache = null;
+      window.addEventListener('resize', () => { geomCache = null; });
+      document.fonts && document.fonts.ready.then(() => { geomCache = null; unitCache = null; });
       function cylinderGeom() {
+        if (geomCache) return geomCache;
+        return (geomCache = computeCylinderGeom());
+      }
+      function computeCylinderGeom() {
         const count = cylinderOrbs.length, step = 360 / count;
         const freeH = Math.max(160, ch * 1.7);           // cilindro passa das bordas: R bem grandes, quase cobrindo a tela
         const orbW = r1.offsetWidth || 1, orbH = r1.offsetHeight || 1;
@@ -977,6 +1008,7 @@
 
       // Main animation loop
       function animate(time) {
+        if (document.hidden) { lastTime = time; requestAnimationFrame(animate); return; }
         const t = time * 0.001;
         const dt = Math.min(0.05, lastTime ? (time - lastTime) / 1000 : 0.016);
         lastTime = time;
@@ -984,10 +1016,17 @@
         currentMX += (targetMX - currentMX) * 0.08;
         currentMY += (targetMY - currentMY) * 0.08;
 
-        document.documentElement.style.setProperty('--mx', currentMX.toFixed(4));
-        document.documentElement.style.setProperty('--my', currentMY.toFixed(4));
-        document.documentElement.style.setProperty('--hue-a', (225 + currentMX * 55).toFixed(1));
-        document.documentElement.style.setProperty('--hue-b', (275 + currentMY * 55).toFixed(1));
+        // só atualiza quando o valor muda de verdade, e só nos elementos que usam
+        const vMX = currentMX.toFixed(3), vMY = currentMY.toFixed(3);
+        if (vMX !== lastVars.mx || vMY !== lastVars.my) {
+          const ha = (225 + currentMX * 55).toFixed(1), hb = (275 + currentMY * 55).toFixed(1);
+          for (const el of varTargets) {
+            el.style.setProperty('--mx', vMX); el.style.setProperty('--my', vMY);
+            if (ha !== lastVars.ha) el.style.setProperty('--hue-a', ha);
+            if (hb !== lastVars.hb) el.style.setProperty('--hue-b', hb);
+          }
+          lastVars = { mx: vMX, my: vMY, ha, hb };
+        }
 
         drawBackgroundCanvas(t, currentMX, currentMY);
 
@@ -1013,12 +1052,20 @@
         const freqX = 0.008 + currentMX * 0.02 + Math.sin(dispPhase * 0.9) * 0.006;
         const freqY = 0.009 + currentMY * 0.024 + Math.cos(dispPhase * 0.7) * 0.006;
 
+        frameNo++;
+        const dispActive = m < 1;
+        if (dispActive) dispZeroed = false;
+        if (dispActive && frameNo % 2 === 0) {
         ft1.setAttribute('baseFrequency', `${Math.max(0.002, freqX + Math.sin(dispPhase * 1.3) * 0.003).toFixed(4)} ${Math.max(0.002, freqY).toFixed(4)}`);
         fd1.setAttribute('scale', (baseScale * 0.95).toFixed(1));
         ft2.setAttribute('baseFrequency', `${Math.max(0.002, freqY * 0.9).toFixed(4)} ${Math.max(0.002, freqX + Math.cos(dispPhase * 1.1) * 0.004).toFixed(4)}`);
         fd2.setAttribute('scale', (baseScale * 1.15).toFixed(1));
         ft3.setAttribute('baseFrequency', `${Math.max(0.002, freqX * 0.85).toFixed(4)} ${Math.max(0.002, freqY * 1.1 + Math.sin(dispPhase * 1.5) * 0.003).toFixed(4)}`);
         fd3.setAttribute('scale', (baseScale * 0.85).toFixed(1));
+        } else if (!dispActive && !dispZeroed) {
+          fd1.setAttribute('scale', '0'); fd2.setAttribute('scale', '0'); fd3.setAttribute('scale', '0');
+          dispZeroed = true;
+        }
 
         // ----- Pose da home (3 R flutuando), calculada com o relógio tw -----
         const zSpread = Math.min(140, Math.max(60, Math.min(cw, ch) * 0.18));
