@@ -6,6 +6,11 @@
   <title>Rafael R. Riva — Tools Portfolio</title>
   <meta name="claude:search" content="Portfólio de ferramentas com intro 3D: letras R distorcidas orbitando sobre fundo escuro com anéis e partículas. Ao clicar em Enter, os R giram num cilindro vertical com palavras nas laterais e aparece um carrossel horizontal de cards com logo e print de cada ferramenta (CorteCut, Gerador de Notícia, Rodapé, Lettering, QR Code).">
 
+  <!-- Animações desligadas na última visita: aplica antes de pintar a página -->
+  <script>
+    try { if (localStorage.getItem('animations') === 'off') document.documentElement.classList.add('is-simple'); } catch (e) {}
+  </script>
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -490,6 +495,74 @@
       -webkit-box-reflect: none !important;
     }
     .tool-card, .r-orb, .r-side-word { contain: layout style; }
+
+    /* ===== Botão liga/desliga animações ===== */
+    .motion-btn {
+      position: fixed; top: 24px; left: 24px; z-index: 45;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 16px; border-radius: 999px; cursor: pointer;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 16px; color: #d4d4d8;
+      background: rgba(9, 9, 11, 0.6); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: border-color 0.25s ease, color 0.25s ease;
+    }
+    .motion-btn:hover { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+    .motion-btn:focus-visible { outline: 2px solid #f4f4f5; outline-offset: 3px; }
+    .motion-switch {
+      position: relative; width: 26px; height: 14px; border-radius: 999px;
+      border: 1px solid #a1a1aa; transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .motion-switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%;
+      background: #a1a1aa; transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .motion-btn[aria-checked="true"] .motion-switch { background: #a78bfa; border-color: #a78bfa; }
+    .motion-btn[aria-checked="true"] .motion-switch::after { transform: translateX(12px); background: #09090b; }
+    @media (max-width: 640px) {
+      .motion-btn { left: 16px; padding: 8px 12px; gap: 8px; }
+    }
+
+    /* ===== Versão simples (animações desligadas): só a lista ===== */
+    .simple-list { display: none; }
+    html.is-simple, html.is-simple body { height: auto; min-height: 100%; overflow: visible; }
+    html.is-simple body { animation: none; }
+    html.is-simple body, html.is-simple body * { -webkit-user-select: auto; user-select: auto; }
+    html.is-simple :is(#bgCanvas, .cursor-glow, .r-stage, .welcome-ui, .tools, .back-btn) { display: none; }
+    html.is-simple .intro-gradient { animation: none; }
+    html.is-simple .motion-btn { position: absolute; }
+    html.is-simple .site-footer { position: relative; bottom: auto; padding: 0 24px 24px; }
+
+    html.is-simple .simple-list {
+      display: block; position: relative; z-index: 10;
+      max-width: 920px; margin: 0 auto; padding: 112px 24px 56px;
+    }
+    .simple-list h1 {
+      margin: 0 0 32px; font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(32px, 6vw, 56px); line-height: 1.05; letter-spacing: -0.02em;
+    }
+    .simple-list ul { list-style: none; margin: 0; padding: 0; }
+    .simple-list li + li { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .simple-list a {
+      display: grid; grid-template-columns: 128px 1fr auto; align-items: center; gap: 24px;
+      padding: 16px 0; color: #f4f4f5; text-decoration: none;
+    }
+    .simple-list img {
+      display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top;
+      border-radius: 8px; background: #111118;
+    }
+    .simple-name { font-size: clamp(19px, 2.8vw, 26px); font-weight: 500; line-height: 1.2; }
+    .simple-note { font-size: 14px; color: #a1a1aa; }
+    .simple-note.is-wip { color: #ffe066; }
+    .simple-list a:hover .simple-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+    .simple-list a:focus-visible { outline: 2px solid #f4f4f5; outline-offset: 4px; border-radius: 8px; }
+    @media (max-width: 640px) {
+      html.is-simple .simple-list { padding: 88px 16px 40px; }
+      .simple-list a { grid-template-columns: 96px 1fr; column-gap: 16px; row-gap: 2px; }
+      .simple-list img { grid-row: span 2; }
+      .simple-name { align-self: end; }
+      .simple-name:last-child { grid-row: span 2; align-self: center; }
+      .simple-note { align-self: start; }
+    }
   </style>
 </head>
 <body data-mode="welcome">
@@ -610,6 +683,17 @@
     </div>
   </section>
 
+  <!-- Versão simples: aparece com as animações desligadas -->
+  <main class="simple-list">
+    <h1>Rafael Riva</h1>
+    <ul id="simpleList"></ul>
+  </main>
+
+  <!-- Liga/desliga animações -->
+  <button id="motionBtn" type="button" class="motion-btn" role="switch" aria-checked="true">
+    Animations <span class="motion-switch" aria-hidden="true"></span>
+  </button>
+
   <!-- Return to Intro Button -->
   <button
     id="backToIntroBtn"
@@ -624,6 +708,11 @@
   <script>
     (function () {
       const body = document.body;
+      const root = document.documentElement;
+      const motionBtn = document.getElementById('motionBtn');
+      const isSimple = () => root.classList.contains('is-simple');
+      // carrossel na tela: depois do Enter e com as animações ligadas
+      const carouselOn = () => body.getAttribute('data-mode') === 'entered' && !isSimple();
       const enterBtn = document.getElementById('enterBtn');
       const backToIntroBtn = document.getElementById('backToIntroBtn');
       const rStage = document.getElementById('rStage');
@@ -700,6 +789,14 @@
           <div class="tool-shot"><img src="${t.shot}" alt="" draggable="false">${t.wip ? '<span class="wip">Work in progress</span>' : ''}</div>
         </a>`).join('');
       const cards = [...track.children];
+
+      // mesma lista de ferramentas, na versão simples
+      document.getElementById('simpleList').innerHTML = TOOLS.map(t => `
+        <li><a href="${t.url}" target="_blank" rel="noopener">
+          <img src="${t.shot}" alt="">
+          <span class="simple-name">${t.name}</span>
+          ${t.wip ? '<span class="simple-note is-wip">Work in progress</span>' : t.sub ? `<span class="simple-note">${t.sub}</span>` : ''}
+        </a></li>`).join('');
       let activeTool = 0;
 
       // ===== Carrossel estilo Cover Flow (Mac): posição contínua, cards mudam de tamanho durante o scroll =====
@@ -746,7 +843,8 @@
 
       // animação contínua do carrossel (mola suave até o card alvo)
       let lastLaidPos = NaN, lastShown = -1;
-      (function tick() {
+      let tickRaf = 0;
+      function tick() {
         if (!document.hidden && body.getAttribute('data-mode') === 'entered') {
           if (!interacting) pos += (targetPos - pos) * 0.14;
           if (Math.abs(targetPos - pos) < 0.0005 && !interacting) pos = targetPos;
@@ -754,14 +852,14 @@
           // parado e sem mudança: não mexe em nada
           if (pos !== lastLaidPos || shown !== lastShown) { layout(); lastLaidPos = pos; lastShown = shown; }
         }
-        requestAnimationFrame(tick);
-      })();
+        tickRaf = requestAnimationFrame(tick);
+      }
 
       // ----- Clicar e arrastar (em qualquer lugar da tela) -----
       const drag = { on: false, id: 0, sx: 0, startPos: 0, lastX: 0, lastT: 0, v: 0, moved: false };
       let suppressClick = false;
       window.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || body.getAttribute('data-mode') !== 'entered') return;
+        if (e.button !== 0 || !carouselOn()) return;
         if (e.target.closest('button, .back-btn, .tools-nav')) return;
         window.getSelection && window.getSelection().removeAllRanges();
         Object.assign(drag, { on: true, id: e.pointerId, sx: e.clientX, startPos: pos, lastX: e.clientX, lastT: performance.now(), v: 0, moved: false });
@@ -787,7 +885,7 @@
         interacting = false;
         body.classList.remove('is-dragging-tools');
       }
-      window.addEventListener('dragstart', (e) => { if (body.getAttribute('data-mode') === 'entered') e.preventDefault(); });
+      window.addEventListener('dragstart', (e) => { if (carouselOn()) e.preventDefault(); });
       window.addEventListener('pointerup', () => endDrag(false));
       window.addEventListener('pointercancel', () => endDrag(true));
       cards.forEach((c, i) => c.addEventListener('click', (e) => {
@@ -797,7 +895,7 @@
 
       // ----- Roda do mouse / trackpad: rola contínuo, os cards crescem e encolhem junto; ao parar, encaixa -----
       window.addEventListener('wheel', (e) => {
-        if (body.getAttribute('data-mode') !== 'entered') return;
+        if (!carouselOn()) return;
         e.preventDefault();
         const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
         const px = e.deltaMode === 1 ? d * 16 : e.deltaMode === 2 ? d * 400 : d;
@@ -808,7 +906,7 @@
       }, { passive: false });
 
       window.addEventListener('keydown', (e) => {
-        if (body.getAttribute('data-mode') !== 'entered') return;
+        if (!carouselOn()) return;
         if (e.key === 'ArrowRight') { e.preventDefault(); goTool(activeTool + 1); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); goTool(activeTool - 1); }
         
@@ -968,7 +1066,7 @@
         setMode(0, performance.now());
       });
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && body.getAttribute('data-mode') === 'entered') backToIntroBtn.click();
+        if (e.key === 'Escape' && carouselOn()) backToIntroBtn.click();
       });
 
       // Geometria do cilindro (sem sobreposição em telas pequenas)
@@ -1007,8 +1105,9 @@
       const mixOrb = (a, b, k) => ({ A: lerp(a.A, b.A, k), Z: lerp(a.Z, b.Z, k), B: lerp(a.B, b.B, k), C: lerp(a.C, b.C, k), D: lerp(a.D, b.D, k), SX: lerp(a.SX, b.SX, k), SY: lerp(a.SY, b.SY, k) });
 
       // Main animation loop
+      let animRaf = 0;
       function animate(time) {
-        if (document.hidden) { lastTime = time; requestAnimationFrame(animate); return; }
+        if (document.hidden) { lastTime = time; animRaf = requestAnimationFrame(animate); return; }
         const t = time * 0.001;
         const dt = Math.min(0.05, lastTime ? (time - lastTime) / 1000 : 0.016);
         lastTime = time;
@@ -1125,12 +1224,34 @@
           }
         }
 
-        requestAnimationFrame(animate);
+        animRaf = requestAnimationFrame(animate);
       }
+
+      // ===== Liga/desliga animações =====
+      // desligado: os dois loops param de verdade; ligado: voltam de onde estavam
+      function stopLoops() {
+        cancelAnimationFrame(tickRaf);
+        cancelAnimationFrame(animRaf);
+      }
+      function startLoops() {
+        stopLoops();
+        lastTime = 0;
+        tickRaf = requestAnimationFrame(tick);
+        animRaf = requestAnimationFrame(animate);
+      }
+      function setAnimations(on) {
+        root.classList.toggle('is-simple', !on);
+        motionBtn.setAttribute('aria-checked', String(on));
+        try { localStorage.setItem('animations', on ? 'on' : 'off'); } catch (e) {}
+        window.scrollTo(0, 0);
+        if (on) startLoops(); else stopLoops();
+      }
+      motionBtn.setAttribute('aria-checked', String(!isSimple()));
+      motionBtn.addEventListener('click', () => setAnimations(isSimple()));
 
       window.onload = function () {
         resizeBgCanvas();
-        requestAnimationFrame(animate);
+        if (!isSimple()) startLoops();
       };
     })();
   </script>

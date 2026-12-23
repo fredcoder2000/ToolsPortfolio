@@ -1,6 +1,7 @@
 # ToolsPortfolio
 
 - `index.html` — versão atual: intro 3D com os R e carrossel Cover Flow das ferramentas.
+- Botão **Animations** (canto superior esquerdo): desliga as animações e mostra só uma lista das ferramentas; a escolha fica salva no navegador.
 - `v2/` — intro 3D com os R antes da otimização de desempenho (backup). Acesse em `/v2/`.
 - `v1/` — primeira versão (macaco ASCII + lista de cards), backup. Acesse em `/v1/`.
 
