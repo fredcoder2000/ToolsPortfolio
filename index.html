@@ -564,6 +564,11 @@
       display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top;
       border-radius: 8px; background: #111118;
     }
+    .simple-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .simple-tag {
+      padding: 2px 10px; border-radius: 999px; font-size: 13px; line-height: 18px;
+      color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.5);
+    }
     .simple-name { font-size: clamp(19px, 2.8vw, 26px); font-weight: 500; line-height: 1.2; }
     .simple-note { font-size: 14px; color: #a1a1aa; }
     .simple-note.is-wip { color: #ffe066; }
@@ -573,8 +578,8 @@
       html.is-simple .simple-list { padding: 88px 16px 40px; }
       .simple-list a { grid-template-columns: 96px 1fr; column-gap: 16px; row-gap: 2px; }
       .simple-list img { grid-row: span 2; }
-      .simple-name { align-self: end; }
-      .simple-name:last-child { grid-row: span 2; align-self: center; }
+      .simple-text { align-self: end; }
+      .simple-text:last-child { grid-row: span 2; align-self: center; }
       .simple-note { align-self: start; }
     }
   </style>
@@ -809,7 +814,10 @@
       document.getElementById('simpleList').innerHTML = TOOLS.map(t => `
         <li><a href="${t.url}" target="_blank" rel="noopener">
           <img src="${t.shot}" alt="">
-          <span class="simple-name">${t.name}</span>
+          <span class="simple-text">
+            <span class="simple-name">${t.name}</span>
+            ${t.text ? '' : '<span class="simple-tag">Tool</span>'}
+          </span>
           ${t.wip ? '<span class="simple-note is-wip">Work in progress</span>' : t.sub ? `<span class="simple-note">${t.sub}</span>` : ''}
         </a></li>`).join('');
       let activeTool = 0;
